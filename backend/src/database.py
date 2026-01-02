@@ -22,6 +22,6 @@ def init_db():
     Create all tables in the database.
     Call this once when setting up your application.
     """
-    from src.models import status
+    from src.models import status, satellite, telemetry_data, unit, parameter
     
     Base.metadata.create_all(bind=engine)

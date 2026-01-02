@@ -1,14 +1,19 @@
 import enum
-
 from sqlalchemy import Column, Integer, String
+from sqlalchemy.orm import relationship
 from src.database import Base
 
-class Values(enum.Enum):
+
+class StatusValue(enum.Enum):
     REACHABLE = "REACHABLE"
     UNREACHABLE = "UNREACHABLE"
-    UNKNOWON = "UNKNOWO"
+    UNKNOWN = "UNKNOWN"
+
 
 class Status(Base):
-    __tablename__ = "items"
+    __tablename__ = "status"
+
     id = Column(Integer, primary_key=True, index=True)
-    value = Column(String(255), index=True)
+    value = Column(String(255), nullable=False, unique=True)
+
+    satellites = relationship("Satellite", back_populates="status")
