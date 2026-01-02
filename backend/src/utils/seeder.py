@@ -128,7 +128,7 @@ def seed_telemetrydata(hours=24, interval_seconds=10):
                 value = round(random.uniform(-20, 50), 2)
             elif parameter.parameter_type == "pressure":
                 value = round(random.uniform(0.8, 1.2), 2)
-            elif parameter.parameter_type == "power":
+            elif parameter.parameter_type == "battery_level":
                 value = round(random.uniform(0, 100), 2)
             elif parameter.parameter_type == "signal":
                 value = round(random.uniform(-90, -40), 2)

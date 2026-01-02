@@ -74,17 +74,17 @@ Design and implement a clear domain model using Pydantic:
 
 Implement a FastAPI REST API layer with CRUD capabilities:
 
-- List all satellites with pagination support
-- Get detailed satellite information
-- List all units for a satellite
-- Get specific unit and parameter details
+ok List all satellites with pagination support - Done
+ok Get detailed satellite information
+ok List all units for a satellite
+ok Get specific unit and parameter details
 - Create, update and delete a new unit for a satellite
 - Create, update and delete a new parameter for a satellite
 - Activate a new satellite (It's not possible to create a satellite from scratch)
 - Update satellite information
 - Disable a satellite (Don't delete it from the database, just deactivate)
-- Query telemetry data with filters to retrieve the data (unit, parameters, start_time, end_time)
-— API health check
+ok Query telemetry data with filters to retrieve the data (unit, parameters, start_time, end_time)
+ok API health check
 — Get satellite operational status summary
 
 ### 4. Code Quality Standards

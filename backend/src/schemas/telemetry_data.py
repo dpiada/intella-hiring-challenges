@@ -1,8 +1,14 @@
 from datetime import datetime
-from typing import Optional
+from typing import List
 from pydantic import BaseModel
 
 class TelemetryDataBase(BaseModel):
     parameter_id: int
-    value: Optional[float] = None
-    timestamp: Optional[datetime] = None
+    value: float
+    timestamp:datetime
+
+class TelemetryDataBasePaginatedResponse(BaseModel):
+    total: int
+    page: int
+    page_size: int
+    items: List[TelemetryDataBase]

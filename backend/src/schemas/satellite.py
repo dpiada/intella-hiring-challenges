@@ -1,7 +1,8 @@
 from datetime import datetime
 from typing import List, Optional
 from pydantic import BaseModel
-from schemas.status import StatusBase, UnitBase
+from src.schemas.status import StatusBase
+from src.schemas.unit import UnitBase
 
 class SatelliteBase(BaseModel):
     id: int
@@ -12,3 +13,9 @@ class SatelliteBase(BaseModel):
 
     class Config:
         orm_mode = True
+
+class SatellitesPaginatedResponse(BaseModel):
+    total: int
+    page: int
+    page_size: int
+    items: List[SatelliteBase]
