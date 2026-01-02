@@ -10,6 +10,7 @@ class StatusValue(enum.Enum):
     UNKNOWN = "UNKNOWN"
     DEACTIVATED = "DEACTIVATED"
 
+
 class Status(Base):
     __tablename__ = "status"
 

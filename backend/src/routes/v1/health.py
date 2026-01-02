@@ -3,18 +3,15 @@ import typing as T
 
 router = APIRouter()
 
+
 @router.get(
     "/health",
     responses={
         200: {
             "description": "Healthcheck ok",
-            "content": {
-                "application/json": {
-                    "example": {"status": "ok"}
-                }
-            },
+            "content": {"application/json": {"example": {"status": "ok"}}},
         }
-    }
+    },
 )
 async def health_check() -> T.Dict[str, str]:
     """

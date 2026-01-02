@@ -7,8 +7,7 @@ from typing import Generator
 import os
 
 DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql+psycopg://admin:example@postgres:5432/test"
+    "DATABASE_URL", "postgresql+psycopg://admin:example@postgres:5432/test"
 )
 
 engine = create_engine(DATABASE_URL, echo=False)
@@ -29,14 +28,16 @@ def get_db() -> Generator[Session, None, None]:
     finally:
         db.close()
 
+
 def init_db():
     """
     Create all tables in the database.
     Call this once when setting up your application.
     """
     from src.models import status, satellite, telemetry_data, unit, parameter
-    
+
     Base.metadata.create_all(bind=engine)
+
 
 def check_db():
     """

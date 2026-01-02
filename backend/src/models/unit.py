@@ -12,4 +12,6 @@ class Unit(Base):
     satellite_id = Column(Integer, ForeignKey("satellite.id"), nullable=False)
 
     satellite = relationship("Satellite", back_populates="units")
-    parameters = relationship("Parameter", back_populates="unit", cascade="all, delete-orphan")
+    parameters = relationship(
+        "Parameter", back_populates="unit", cascade="all, delete-orphan"
+    )

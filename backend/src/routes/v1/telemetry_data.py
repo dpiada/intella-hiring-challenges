@@ -4,12 +4,16 @@ from sqlalchemy.orm import Session
 from src.database import get_db
 from src.models.telemetry_data import TelemetryData
 from src.models.parameter import Parameter
-from src.schemas.telemetry_data import TelemetryDataBasePaginatedResponse, TelemetryDataBase
+from src.schemas.telemetry_data import (
+    TelemetryDataBasePaginatedResponse,
+    TelemetryDataBase,
+)
 
 from typing import List, Optional
 from datetime import datetime
 
 router = APIRouter()
+
 
 @router.get("/telemetry", response_model=TelemetryDataBasePaginatedResponse)
 def list_telemetry(
@@ -38,8 +42,7 @@ def list_telemetry(
     total = query.count()
 
     telemetry_items = (
-        query
-        .order_by(TelemetryData.parameter_id.desc())
+        query.order_by(TelemetryData.parameter_id.desc())
         .offset(offset)
         .limit(page_size)
         .all()
@@ -47,9 +50,7 @@ def list_telemetry(
 
     items = [
         TelemetryDataBase(
-            parameter_id=item.parameter_id,
-            value=item.value,
-            timestamp=item.timestamp
+            parameter_id=item.parameter_id, value=item.value, timestamp=item.timestamp
         )
         for item in telemetry_items
     ]

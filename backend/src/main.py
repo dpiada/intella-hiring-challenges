@@ -11,10 +11,12 @@ from src.routes.v2 import health as health_v2
 
 app = FastAPI()
 
+
 @app.on_event("startup")
 def on_startup():
     init_db()
-        
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -23,13 +25,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-#v1
+# v1
 app.include_router(health_v1.router, prefix="/v1", tags=["v1", "Health"])
 app.include_router(satellite_v1.router, prefix="/v1", tags=["v1", "Satellite"])
 app.include_router(unit_v1.router, prefix="/v1", tags=["v1", "Units"])
-app.include_router(telemetry_v1.router, prefix="/v1", tags=["v1","Telemetry Data"])
+app.include_router(telemetry_v1.router, prefix="/v1", tags=["v1", "Telemetry Data"])
 
-#v2
+# v2
 app.include_router(health_v2.router, tags=["v2", "Health"])
 app.include_router(health_v2.router, prefix="/v2", tags=["v2", "Health"])
-
