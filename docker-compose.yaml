@@ -2,6 +2,9 @@ networks:
   application:
     driver: bridge
 
+volumes:
+  postgres_data:
+
 services:
 
   ################################
@@ -18,3 +21,25 @@ services:
       - ./backend:/app
     networks:
       - application
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  ################################
+  #           Database           #
+  ################################
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: example
+      POSTGRES_DB: test
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    networks:
+      - application
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "admin", "-d", "test"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
