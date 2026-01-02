@@ -7,7 +7,7 @@ from src.database import Base
 class TelemetryData(Base):
     __tablename__ = "telemetry_data"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     parameter_id = Column(Integer, ForeignKey("parameter.id"), nullable=False)
     value = Column(Float, nullable=True)
     timestamp = Column(DateTime(timezone=False), server_default=func.now())

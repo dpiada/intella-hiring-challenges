@@ -1,8 +1,6 @@
-import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from src.database import init_db
-from src.utils.seeder import seed_status, seed_units, seed_parameters, seed_satellites
 
 from src.routes import health
 

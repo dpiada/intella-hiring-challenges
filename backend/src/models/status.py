@@ -16,3 +16,6 @@ class Status(Base):
     value = Column(String(255), nullable=False, unique=True)
 
     satellites = relationship("Satellite", back_populates="status")
+
+    def __repr__(self):
+        return f"<Status_id={self.id}, value={self.value}"

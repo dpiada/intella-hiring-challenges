@@ -1,10 +1,13 @@
-from datetime import datetime
+from datetime import datetime, timedelta
+import random
+import math 
 
 from src.database import SessionLocal
 from src.models.satellite import Satellite
 from src.models.status import Status
 from src.models.unit import Unit
 from src.models.parameter import Parameter
+from src.models.telemetry_data import TelemetryData
 
 session = SessionLocal()
 
@@ -60,6 +63,7 @@ def seed_units():
     session.commit()
 
 def seed_parameters():
+
     parameters = [
         # SAT-ALPHA-1 parameters
         Parameter(id=1, name='SAT-ALPHA-1_voltage', unit_of_measurement='V', parameter_type='electrical', unit_id=1),
@@ -101,9 +105,47 @@ def seed_parameters():
     session.add_all(parameters)
     session.commit()
 
+def seed_telemetrydata(hours=24, interval_seconds=10):
+    start_time = datetime.now() - timedelta(hours=hours)
+    total_points = int((hours * 3600) / interval_seconds)
+
+    parameters = ( 
+        session.query(Parameter).all()
+    )
+    
+    print(f"Generating {total_points} data points per parameter...")
+
+    all_data = []
+
+    for parameter in parameters:
+        for i in range(total_points):
+            timestamp = start_time + timedelta(seconds=i * interval_seconds)
+            value = 0
+            print
+            if parameter.parameter_type == "electrical":
+                value = round(random.uniform(11.5, 13.0), 2)
+            elif parameter.parameter_type == "thermal":
+                value = round(random.uniform(-20, 50), 2)
+            elif parameter.parameter_type == "pressure":
+                value = round(random.uniform(0.8, 1.2), 2)
+            elif parameter.parameter_type == "power":
+                value = round(random.uniform(0, 100), 2)
+            elif parameter.parameter_type == "signal":
+                value = round(random.uniform(-90, -40), 2)
+            data_record = {
+                "parameter_id": parameter.id,
+                "value": value,
+                "timestamp": timestamp.strftime("%Y-%m-%d %H:%M:%S")
+            }
+            all_data.append(data_record)
+
+    session.bulk_insert_mappings(TelemetryData, all_data)
+    session.commit()
+
 def clear_all():
     print("Clearing all tables...")
 
+    session.query(TelemetryData).delete()
     session.query(Parameter).delete()
     session.query(Unit).delete()
     session.query(Satellite).delete()
@@ -124,7 +166,7 @@ def main():
     seed_units()
     print("Seeding Parameters...")
     seed_parameters()
-    print("Seeding completed successfully!")
+    seed_telemetrydata(hours=24, interval_seconds=10)
 
 if __name__ == "__main__":
     main()
