@@ -12,7 +12,9 @@ class Satellite(Base):
     status_id = Column(Integer, ForeignKey("status.id"), nullable=False)
 
     status = relationship("Status", back_populates="satellites")
-    units = relationship("Unit", back_populates="satellite", cascade="all, delete-orphan")
+    units = relationship(
+        "Unit", back_populates="satellite", cascade="all, delete-orphan"
+    )
 
     def __repr__(self):
         return f"<Satellite id={self.id}, name={self.name}, status={self.status}>"

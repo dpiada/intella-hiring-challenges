@@ -13,6 +13,6 @@ class Parameter(Base):
     unit_id = Column(Integer, ForeignKey("unit.id"), nullable=False)
 
     unit = relationship("Unit", back_populates="parameters")
-    telemetry = relationship("TelemetryData", back_populates="parameter", cascade="all, delete-orphan")
-
-    
+    telemetry = relationship(
+        "TelemetryData", back_populates="parameter", cascade="all, delete-orphan"
+    )

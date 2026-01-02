@@ -2,10 +2,12 @@ from datetime import datetime
 from typing import List
 from pydantic import BaseModel
 
+
 class TelemetryDataBase(BaseModel):
     parameter_id: int
     value: float
-    timestamp:datetime
+    timestamp: datetime
+
 
 class TelemetryDataBasePaginatedResponse(BaseModel):
     total: int

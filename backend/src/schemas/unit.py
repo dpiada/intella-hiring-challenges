@@ -3,6 +3,7 @@ from typing import List
 from pydantic import BaseModel
 from src.schemas.parameter import ParameterBase
 
+
 class UnitBase(BaseModel):
     id: int
     name: str
@@ -10,6 +11,7 @@ class UnitBase(BaseModel):
 
     class Config:
         orm_mode = True
+
 
 class UnitRiched(BaseModel):
     id: int
@@ -19,6 +21,7 @@ class UnitRiched(BaseModel):
 
     class Config:
         orm_mode = True
+
 
 class UnitPaginatedResponse(BaseModel):
     total: int

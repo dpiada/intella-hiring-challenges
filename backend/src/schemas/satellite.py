@@ -4,6 +4,7 @@ from pydantic import BaseModel
 from src.schemas.status import StatusBase
 from src.schemas.unit import UnitBase
 
+
 class SatelliteBase(BaseModel):
     id: int
     name: str
@@ -13,6 +14,7 @@ class SatelliteBase(BaseModel):
 
     class Config:
         orm_mode = True
+
 
 class SatellitesPaginatedResponse(BaseModel):
     total: int
