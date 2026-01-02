@@ -9,7 +9,6 @@ class StatusValue(enum.Enum):
     UNREACHABLE = "UNREACHABLE"
     UNKNOWN = "UNKNOWN"
 
-
 class Status(Base):
     __tablename__ = "status"
 
