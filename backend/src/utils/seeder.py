@@ -16,6 +16,7 @@ def seed_status():
         Status(id=1, value="REACHABLE"),
         Status(id=2, value="UNREACHABLE"),
         Status(id=3, value="UNKNOWN"),
+        Status(id=4, value="DEACTIVATED"),
     ]
     session.add_all(statuses)
     session.commit()

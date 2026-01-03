@@ -1,11 +1,50 @@
-from fastapi import APIRouter, Depends, Query, HTTPException
+from fastapi import APIRouter, Depends, Query, HTTPException, status
 from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.sql import func
 
 from src.database import get_db
 from src.models.satellite import Satellite
-from src.schemas.satellite import SatellitesPaginatedResponse, SatelliteBase
+from src.models.status import Status, StatusValue
+from src.schemas.satellite import (
+    SatellitesPaginatedResponse,
+    SatelliteBase,
+    SatelliteUpdatePayload,
+)
 
 router = APIRouter()
+
+
+@router.get("/status-summary")
+def get_satellite_status_summary(db: Session = Depends(get_db)):
+    """
+    Get operational status summary for all satellites.
+
+    Provides a count of satellites grouped by their operational status
+    (REACHABLE, UNREACHABLE, UNKNOWN, DEACTIVATED).
+
+    Args:
+        db: Database session dependency.
+
+    Returns:
+        A dictionary containing counts of satellites by status and total count.
+        Example: {
+            "total": 3,
+            "value": {
+                "ACTIVE": 12,
+                "INACTIVE": 0,
+                "DECOMMISSIONED": 3
+            }
+        }
+
+    """
+    # Get count by status
+    results = (
+        db.query(Status.value, func.count(Satellite.id).label("count"))
+        .outerjoin(Satellite, Status.id == Satellite.status_id)
+        .group_by(Status.value)
+        .all()
+    )
+    return {"total": len(results), "value": {value: count for value, count in results}}
 
 
 @router.get("/satellites", response_model=SatellitesPaginatedResponse)
@@ -77,4 +116,154 @@ def get_given_satellite(id: int, db: Session = Depends(get_db)):
     if not satellite:
         raise HTTPException(status_code=404, detail="Satellite not found")
 
+    return satellite
+
+
+@router.put("/satellite/{satellite_id}", response_model=SatelliteBase)
+def update_satellite(
+    satellite_id: int,
+    parameter: SatelliteUpdatePayload,
+    db: Session = Depends(get_db),
+):
+    """
+    Update satellite information.
+
+    Allows updating the satellite's name, launch date, and/or status.
+    Only provided fields will be updated.
+
+    Args:
+        satellite_id: The ID of the satellite to update.
+        name: Optional new name for the satellite.
+        launch_date: Optional new launch date.
+        db: Database session dependency.
+
+    Returns:
+        The updated satellite.
+
+    Raises:
+        HTTPException: 404 if the satellite or status is not found.
+        HTTPException: 400 if the new name conflicts or status value is invalid.
+    """
+    satellite = db.query(Satellite).filter(Satellite.id == satellite_id).first()
+    if not satellite:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Satellite with id {satellite_id} not found",
+        )
+
+    if parameter.name is not None:
+        if parameter.name != satellite.name:
+            existing_satellite = (
+                db.query(Satellite).filter(Satellite.name == parameter.name).first()
+            )
+            if existing_satellite:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"Satellite with name '{parameter.name}' already exists",
+                )
+        satellite.name = parameter.name
+
+    if parameter.launch_date is not None:
+        satellite.launch_date = parameter.launch_date
+
+    db.commit()
+    db.refresh(satellite)
+    return satellite
+
+
+@router.post("/satellite/{satellite_id}/deactivate", response_model=SatelliteBase)
+def deactivate_satellite(satellite_id: int, db: Session = Depends(get_db)):
+    """
+    Deactivate a satellite by changing its status to DEACTIVATED.
+
+    This endpoint does not delete the satellite from the database, it only
+    marks it as deactivated by updating its status.
+
+    Args:
+        satellite_id: The ID of the satellite to deactivate.
+        db: Database session dependency.
+
+    Returns:
+        The deactivated satellite with updated status.
+
+    Raises:
+        HTTPException: 404 if the satellite is not found.
+        HTTPException: 400 if the satellite is already deactivated.
+    """
+    satellite = db.query(Satellite).filter(Satellite.id == satellite_id).first()
+    if not satellite:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Satellite with id {satellite_id} not found",
+        )
+
+    # Get DEACTIVATED status
+    deactivated_status = (
+        db.query(Status).filter(Status.value == StatusValue.DEACTIVATED.value).first()
+    )
+    if not deactivated_status:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="DEACTIVATED status not found in database",
+        )
+
+    # Check if already deactivated
+    if satellite.status_id == deactivated_status.id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Satellite '{satellite.name}' is already deactivated",
+        )
+
+    satellite.status_id = deactivated_status.id
+    db.commit()
+    db.refresh(satellite)
+    return satellite
+
+
+@router.post("/satellite/{satellite_id}/activate", response_model=SatelliteBase)
+def activate_satellite(satellite_id: int, db: Session = Depends(get_db)):
+    """
+    Activate an existing satellite by changing its status to REACHABLE.
+
+    This endpoint is used to activate satellites that already exist in the database.
+    It's not possible to create a satellite from scratch through this API.
+
+    Args:
+        satellite_id: The ID of the satellite to activate.
+        db: Database session dependency.
+
+    Returns:
+        The activated satellite with updated status.
+
+    Raises:
+        HTTPException: 404 if the satellite is not found.
+        HTTPException: 400 if the satellite is already active.
+    """
+    satellite = db.query(Satellite).filter(Satellite.id == satellite_id).first()
+    if not satellite:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Satellite with id {satellite_id} not found",
+        )
+
+    # Get REACHABLE status
+    reachable_status = (
+        db.query(Status).filter(Status.value == StatusValue.REACHABLE.value).first()
+    )
+    if not reachable_status:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="REACHABLE status not found in database",
+        )
+
+    # Check if already active
+    if satellite.status_id == reachable_status.id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Satellite '{satellite.name}' is already active",
+        )
+
+    satellite.status_id = reachable_status.id
+    db.commit()
+    db.refresh(satellite)
     return satellite

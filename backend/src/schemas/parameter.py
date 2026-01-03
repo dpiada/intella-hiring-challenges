@@ -7,3 +7,9 @@ class ParameterBase(BaseModel):
     unit_id: int
     unit_of_measurement: str
     parameter_type: str
+
+
+class ParameterUploadPayload(BaseModel):
+    name: str
+    unit_of_measurement: str
+    parameter_type: str

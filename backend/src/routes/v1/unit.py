@@ -104,7 +104,7 @@ def get_units_given_satellite(
 
 
 @router.post(
-    "/satellites/{satellite_id}/units",
+    "/satellite/{satellite_id}/units",
     response_model=UnitBase,
     status_code=status.HTTP_201_CREATED,
 )

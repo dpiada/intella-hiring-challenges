@@ -67,8 +67,8 @@ ok List all satellites with pagination support - Done
 ok Get detailed satellite information
 ok List all units for a satellite
 ok Get specific unit and parameter details
-- Create, update and delete a new unit for a satellite
-- Create, update and delete a new parameter for a satellite
+ok Create, update and delete a new unit for a satellite
+ok Create, update and delete a new parameter for a satellite
 - Activate a new satellite (It's not possible to create a satellite from scratch)
 - Update satellite information
 - Disable a satellite (Don't delete it from the database, just deactivate)

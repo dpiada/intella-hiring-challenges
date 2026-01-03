@@ -6,6 +6,7 @@ from src.routes.v1 import health as health_v1
 from src.routes.v1 import satellite as satellite_v1
 from src.routes.v1 import unit as unit_v1
 from src.routes.v1 import telemetry_data as telemetry_v1
+from src.routes.v1 import parameter as parameter_v1
 
 from src.routes.v2 import health as health_v2
 
@@ -29,6 +30,7 @@ app.add_middleware(
 app.include_router(health_v1.router, prefix="/v1", tags=["v1", "Health"])
 app.include_router(satellite_v1.router, prefix="/v1", tags=["v1", "Satellite"])
 app.include_router(unit_v1.router, prefix="/v1", tags=["v1", "Units"])
+app.include_router(parameter_v1.router, prefix="/v1", tags=["v1", "Parameters"])
 app.include_router(telemetry_v1.router, prefix="/v1", tags=["v1", "Telemetry Data"])
 
 # v2

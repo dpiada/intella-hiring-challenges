@@ -12,12 +12,14 @@ class SatelliteBase(BaseModel):
     status: StatusBase
     units: List[UnitBase] = []
 
-    class Config:
-        orm_mode = True
-
 
 class SatellitesPaginatedResponse(BaseModel):
     total: int
     page: int
     page_size: int
     items: List[SatelliteBase]
+
+
+class SatelliteUpdatePayload(BaseModel):
+    name: Optional[str] = None
+    launch_date: Optional[datetime] = None
