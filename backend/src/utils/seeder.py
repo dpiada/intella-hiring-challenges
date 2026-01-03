@@ -1,12 +1,15 @@
 from datetime import datetime, timedelta
 import random
+import logging
 
+from src.logger_config import setup_logging
 from src.database import SessionLocal
 from src.models.satellite import Satellite
 from src.models.status import Status
 from src.models.unit import Unit
 from src.models.parameter import Parameter
 from src.models.telemetry_data import TelemetryData
+
 
 session = SessionLocal()
 
@@ -416,7 +419,7 @@ def seed_telemetrydata(hours=24, interval_seconds=10):
 
     parameters = session.query(Parameter).all()
 
-    print(f"Generating {total_points} data points per parameter...")
+    logging.info(f"Generating {total_points} data points per parameter...")
 
     all_data = []
 
@@ -424,7 +427,6 @@ def seed_telemetrydata(hours=24, interval_seconds=10):
         for i in range(total_points):
             timestamp = start_time + timedelta(seconds=i * interval_seconds)
             value = 0
-            print
             if parameter.parameter_type == "electrical":
                 value = round(random.uniform(11.5, 13.0), 2)
             elif parameter.parameter_type == "thermal":
@@ -447,7 +449,7 @@ def seed_telemetrydata(hours=24, interval_seconds=10):
 
 
 def clear_all():
-    print("Clearing all tables...")
+    logging.info("Clearing all tables...")
 
     session.query(TelemetryData).delete()
     session.query(Parameter).delete()
@@ -456,20 +458,20 @@ def clear_all():
     session.query(Status).delete()
 
     session.commit()
-    print("All tables cleared.")
+    logging.info("All tables cleared.")
 
 
 def main():
 
     clear_all()
 
-    print("Seeding Status...")
+    logging.info("Seeding Status...")
     seed_status()
-    print("Seeding Satellites...")
+    logging.info("Seeding Satellites...")
     seed_satellites()
-    print("Seeding Units...")
+    logging.info("Seeding Units...")
     seed_units()
-    print("Seeding Parameters...")
+    logging.info("Seeding Parameters...")
     seed_parameters()
     seed_telemetrydata(hours=24, interval_seconds=10)
 

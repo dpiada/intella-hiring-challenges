@@ -1,6 +1,7 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base, Session
 from sqlalchemy import text
+
 from typing import Generator
 
 
@@ -49,5 +50,4 @@ def check_db():
             conn.execute(text("SELECT 1"))
         return True
     except Exception as e:
-        print(f"DB not reachable: {e}")
         return False

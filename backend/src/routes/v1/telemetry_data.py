@@ -1,3 +1,7 @@
+import logging
+from typing import List, Optional
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
@@ -9,8 +13,8 @@ from src.schemas.telemetry_data import (
     TelemetryDataBase,
 )
 
-from typing import List, Optional
-from datetime import datetime
+
+from src.logger_config import setup_logging
 
 router = APIRouter()
 
@@ -25,37 +29,10 @@ def list_telemetry(
     page_size: int = Query(10, ge=1, le=100),
     db: Session = Depends(get_db),
 ):
-    """
-    Retrieve a paginated and filtered list of telemetry data.
+    logging.info(
+        "Fetching telemetry data: parameters={parameter_ids}, unit={unit}, start_time={start_time}, end_time={end_time}"
+    )
 
-    This endpoint supports multiple filtering options to query telemetry data
-    by parameters, units, and time ranges. Results are ordered by parameter_id
-    in descending order.
-
-    Args:
-        parameter_ids: Optional list of parameter IDs to filter by. If provided,
-                      only telemetry data matching these parameter IDs will be returned.
-        unit: Optional unit ID to filter by. Filters telemetry data by the unit
-             associated with the parameter.
-        start_time: Optional start datetime (inclusive). Filters telemetry data
-                   with timestamps greater than or equal to this value.
-        end_time: Optional end datetime (inclusive). Filters telemetry data
-                 with timestamps less than or equal to this value.
-        page: The page number to retrieve (minimum: 1, default: 1).
-        page_size: Number of items per page (minimum: 1, maximum: 100, default: 10).
-        db: Database session dependency.
-
-    Returns:
-        TelemetryDataBasePaginatedResponse: A dictionary containing:
-            - total: Total number of telemetry records matching the filters.
-            - page: Current page number.
-            - page_size: Number of items per page.
-            - items: List of telemetry data objects for the current page,
-                    ordered by parameter_id in descending order.
-
-    Example:
-        GET /telemetry?parameter_ids=1&parameter_ids=2&unit=5&start_time=2024-01-01T00:00:00&end_time=2024-01-31T23:59:59&page=1&page_size=50
-    """
     offset = (page - 1) * page_size
     query = db.query(TelemetryData)
 
@@ -67,6 +44,7 @@ def list_telemetry(
 
     if start_time:
         query = query.filter(TelemetryData.timestamp >= start_time)
+
     if end_time:
         query = query.filter(TelemetryData.timestamp <= end_time)
 

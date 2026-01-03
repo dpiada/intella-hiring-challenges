@@ -1,3 +1,4 @@
+import logging
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List
@@ -6,6 +7,7 @@ from src.database import get_db
 from src.models.parameter import Parameter
 from src.models.unit import Unit
 from src.schemas.parameter import ParameterBase, ParameterUploadPayload
+from src.logger_config import setup_logging
 
 router = APIRouter()
 
@@ -18,22 +20,8 @@ router = APIRouter()
 def create_parameter(
     unit_id: int, parameter: ParameterUploadPayload, db: Session = Depends(get_db)
 ):
-    """
-    Create a new parameter for a specific unit.
+    logging.info(f"Creating parameter {parameter.name} for unit_id={unit_id}")
 
-    Args:
-        unit_id: The ID of the unit to associate the parameter with.
-        parameter: The parameter data containing name, unit_of_measurement, and parameter_type.
-        db: Database session dependency.
-
-    Returns:
-        The newly created parameter.
-
-    Raises:
-        HTTPException: 404 if the unit is not found.
-        HTTPException: 400 if a parameter with the same name already exists.
-    """
-    # Check if unit exists
     unit = db.query(Unit).filter(Unit.id == unit_id).first()
     if not unit:
         raise HTTPException(
@@ -41,7 +29,6 @@ def create_parameter(
             detail=f"Unit with id {unit_id} not found",
         )
 
-    # Check if parameter with same name exists
     existing_parameter = (
         db.query(Parameter).filter(Parameter.name == parameter.name).first()
     )
@@ -60,24 +47,15 @@ def create_parameter(
     db.add(db_parameter)
     db.commit()
     db.refresh(db_parameter)
+
+    logging.info(f"Parameter {db_parameter.name} created with id={db_parameter.id}")
     return db_parameter
 
 
 @router.get("/parameters/{parameter_id}", response_model=ParameterBase)
 def get_parameter(parameter_id: int, db: Session = Depends(get_db)):
-    """
-    Retrieve a specific parameter by ID.
+    logging.info(f"Fetching parameter with id={parameter_id}")
 
-    Args:
-        parameter_id: The ID of the parameter to retrieve.
-        db: Database session dependency.
-
-    Returns:
-        The requested parameter.
-
-    Raises:
-        HTTPException: 404 if the parameter is not found.
-    """
     parameter = db.query(Parameter).filter(Parameter.id == parameter_id).first()
     if not parameter:
         raise HTTPException(
@@ -89,16 +67,8 @@ def get_parameter(parameter_id: int, db: Session = Depends(get_db)):
 
 @router.get("/satellites/{satellite_id}/parameters", response_model=List[ParameterBase])
 def get_parameters_by_satellite(satellite_id: int, db: Session = Depends(get_db)):
-    """
-    Retrieve all parameters associated with a specific satellite through its units.
+    logging.info(f"Fetching parameters for satellite_id={satellite_id}")
 
-    Args:
-        satellite_id: The ID of the satellite.
-        db: Database session dependency.
-
-    Returns:
-        A list of parameters belonging to units of the specified satellite.
-    """
     parameters = (
         db.query(Parameter).join(Unit).filter(Unit.satellite_id == satellite_id).all()
     )
@@ -112,21 +82,8 @@ def update_parameter(
     parameter: ParameterUploadPayload,
     db: Session = Depends(get_db),
 ):
-    """
-    Update an existing parameter.
+    logging.info("Updating parameter id={parameter_id}")
 
-    Args:
-        parameter_id: The ID of the parameter to update.
-        parameter: The updated parameter data.
-        db: Database session dependency.
-
-    Returns:
-        The updated parameter.
-
-    Raises:
-        HTTPException: 404 if the parameter or new unit is not found.
-        HTTPException: 400 if the new name conflicts with an existing parameter.
-    """
     db_parameter = db.query(Parameter).filter(Parameter.id == parameter_id).first()
     if not db_parameter:
         raise HTTPException(
@@ -134,7 +91,6 @@ def update_parameter(
             detail=f"Parameter with id {parameter_id} not found",
         )
 
-    # Check if new unit_id exists
     if unit_id != db_parameter.unit_id:
         unit = db.query(Unit).filter(Unit.id == unit_id).first()
         if not unit:
@@ -143,7 +99,6 @@ def update_parameter(
                 detail=f"Unit with id {unit_id} not found",
             )
 
-    # Check if new name conflicts with another parameter
     if parameter.name != db_parameter.name:
         existing_parameter = (
             db.query(Parameter).filter(Parameter.name == parameter.name).first()
@@ -160,24 +115,14 @@ def update_parameter(
     db_parameter.unit_id = unit_id
     db.commit()
     db.refresh(db_parameter)
+
     return db_parameter
 
 
 @router.delete("/parameters/{parameter_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_parameter(parameter_id: int, db: Session = Depends(get_db)):
-    """
-    Delete a parameter by ID.
+    logging.info(f"Deleting parameter with id={parameter_id}")
 
-    Args:
-        parameter_id: The ID of the parameter to delete.
-        db: Database session dependency.
-
-    Returns:
-        None
-
-    Raises:
-        HTTPException: 404 if the parameter is not found.
-    """
     db_parameter = db.query(Parameter).filter(Parameter.id == parameter_id).first()
     if not db_parameter:
         raise HTTPException(

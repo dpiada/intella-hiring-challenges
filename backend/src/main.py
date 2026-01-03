@@ -1,5 +1,4 @@
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 from src.database import init_db
 
 from src.routes.v1 import health as health_v1
@@ -17,14 +16,6 @@ app = FastAPI()
 def on_startup():
     init_db()
 
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 # v1
 app.include_router(health_v1.router, prefix="/v1", tags=["v1", "Health"])
