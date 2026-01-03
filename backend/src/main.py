@@ -18,12 +18,12 @@ def on_startup():
 
 
 # v1
-app.include_router(health_v1.router, prefix="/v1", tags=["v1", "Health"])
-app.include_router(satellite_v1.router, prefix="/v1", tags=["v1", "Satellite"])
-app.include_router(unit_v1.router, prefix="/v1", tags=["v1", "Units"])
-app.include_router(parameter_v1.router, prefix="/v1", tags=["v1", "Parameters"])
-app.include_router(telemetry_v1.router, prefix="/v1", tags=["v1", "Telemetry Data"])
+app.include_router(health_v1.router, prefix="/v1", tags=["health_v1"])
+app.include_router(satellite_v1.router, prefix="/v1", tags=["satellite_v1"])
+app.include_router(unit_v1.router, prefix="/v1", tags=["unit_v1"])
+app.include_router(parameter_v1.router, prefix="/v1", tags=["parameter_v1"])
+app.include_router(telemetry_v1.router, prefix="/v1", tags=["telemetry_v1"])
 
 # v2
-app.include_router(health_v2.router, tags=["v2", "Health"])
-app.include_router(health_v2.router, prefix="/v2", tags=["v2", "Health"])
+app.include_router(health_v2.router, tags=["health_v2"])
+app.include_router(health_v2.router, prefix="/v2", tags=["health_v2"])
