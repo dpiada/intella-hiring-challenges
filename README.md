@@ -39,15 +39,15 @@ This is a repository with my solution to Intella Hiring Challenge for a backend 
 -> this istantiates the backend and an empty database
 
 ## seeding and testing
-After the start:
-3. Seed the database:
+After the start:\
+3. Seed the database:\
     1. enter inside docker container
-    `docker exec -it intella-hiring-challenges-backend-1 /bin/bash`
+    `docker exec -it intella-hiring-challenges-backend-1 /bin/bash`\
     2. execute following command:
-    `python -m src.utils.seeder`
+    `python -m src.utils.seeder`\
 
 4. Test
-    1. enter inside docker container
+    1. enter inside docker container\
     `docker exec -it intella-hiring-challenges-backend-1 /bin/bash`
     2. run pytest
 
