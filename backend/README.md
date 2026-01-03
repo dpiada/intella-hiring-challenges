@@ -2,17 +2,6 @@
 
 **Project:** Satellite Telemetry API
 
-## Context
-
-At Intella, we build AI-powered software for satellite operations. A fundamental capability is ingesting, storing, and exposing satellite telemetry data through well-designed APIs.
-
-Your task is to build a **minimal but well-architected FastAPI application** that simulates a satellite telemetry system with CRUD capabilities. This assessment evaluates your ability to:
-
-- Design RESTful APIs following industry best practices
-- Model complex domain relationships
-- Write clean, maintainable Python code
-- Make architectural decisions that balance simplicity with extensibility
-
 ## Domain Model
 
 The system manages a hierarchical structure of satellite components and their telemetry data
@@ -111,11 +100,6 @@ Provide comprehensive documentation for users and developers:
   - How to run the application
   - Other documentation regarding design choices
   
-- **API Documentation**:
-  - FastAPI auto-generates Swagger UI at `/docs`
-  - Ensure all endpoints have clear descriptions
-  - Add request/response examples in docstrings
-  - Document query parameters and their effects
 
 - **Architecture Documentation** (optional):
   - If you have significant architectural decisions or trade-offs to explain, you may document them in a separate file (e.g., `ARCHITECTURE.md`)
@@ -146,17 +130,6 @@ Demonstrate professional Git workflow:
   - You have freedom to organize your Git workflow as you prefer (remember to commit frequently)
   - When ready to submit, ensure your forked repository is accessible (public or add reviewers as collaborators)
   
-- **Commit Strategy** (optional but recommended):
-  - Write clear commit messages following conventions:
-    - `feat: add satellite CRUD endpoints`
-    - `refactor: extract telemetry generator to service layer`
-    - `docs: update README with API examples`
-    - `fix: correct timestamp validation in telemetry model`
-  
-- **Branch Strategy** (optional):
-  - Work on feature branches if comfortable
-  - Use meaningful branch names: `feature/telemetry-endpoints`, `refactor/data-models`
-  
 - **Completion**:
   - Invite reviewers: [emails will be provided]
   - Ensure all code is pushed and documented
@@ -165,17 +138,11 @@ Demonstrate professional Git workflow:
 
 Pick any of these to showcase additional skills:
 
-- [ ] **Docker**: Add `Dockerfile` and `docker-compose.yml` for containerized execution
-  - Single command setup: `docker-compose up`
-  - Include environment configuration
   
 - [ ] **Authentication**: Implement API security layer
   - Simple API key authentication, or
   - JWT-based authentication with login endpoint
   
-- [ ] **Extended Data**: Scale up the data model
-  - Add 2-3 more satellites with different unit configurations
-  - Demonstrate variety in parameter types
   
 - [ ] **Makefile**: Provide convenient command shortcuts
   - `make install` - Install dependencies
@@ -196,13 +163,8 @@ Pick any of these to showcase additional skills:
   - Use `structlog` or Python's `logging` module
   - Log levels: DEBUG, INFO, WARNING, ERROR
   - Include request IDs for tracing
+
   
-- [ ] **Database**: Replace in-memory storage with SQLite or PostgreSQL
-  - Use SQLAlchemy ORM
-  - Maintain the same API interface
-  
-- [ ] **API Versioning**: Implement `/v1/` prefix for API routes
-  - Prepare for future API evolution
 
 ## Nice to Have
 

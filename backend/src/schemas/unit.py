@@ -23,6 +23,11 @@ class UnitRiched(BaseModel):
         orm_mode = True
 
 
+class UnitUploadPayload(BaseModel):
+    name: str
+    description: Optional[str] = None
+
+
 class UnitPaginatedResponse(BaseModel):
     total: int
     page: int

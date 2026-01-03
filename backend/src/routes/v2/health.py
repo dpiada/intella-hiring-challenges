@@ -28,7 +28,4 @@ async def health_check() -> T.Dict[str, str]:
     Example:
         GET /heath
     """
-    return {
-        "web_server": "ok", 
-        "database": "ok" if check_db() else "ko"
-        }
+    return {"web_server": "ok", "database": "ok" if check_db() else "ko"}

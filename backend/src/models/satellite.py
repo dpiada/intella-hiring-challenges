@@ -6,7 +6,7 @@ from src.database import Base
 class Satellite(Base):
     __tablename__ = "satellite"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     name = Column(String(255), unique=True, index=True, nullable=False)
     launch_date = Column(DateTime)
     status_id = Column(Integer, ForeignKey("status.id"), nullable=False)

@@ -6,7 +6,7 @@ from src.database import Base
 class Parameter(Base):
     __tablename__ = "parameter"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     name = Column(String(255), unique=True, index=True, nullable=False)
     unit_of_measurement = Column(String(255))
     parameter_type = Column(String(255))
