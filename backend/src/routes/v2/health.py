@@ -19,8 +19,16 @@ router = APIRouter()
 )
 async def health_check() -> T.Dict[str, str]:
     """
-    The function `health_check` returns a dictionary with the health condition of the system
+    Retrieve an health check of web server and the availability of database.
 
-    :return: A dictionary with the key "web_server", "web_server" and value "ok" is being returned.
+
+    Returns:
+        Dict with web_server ok and database ok or ko
+
+    Example:
+        GET /heath
     """
-    return {"web_server": "ok", "database": "ok" if check_db() else "ko"}
+    return {
+        "web_server": "ok", 
+        "database": "ok" if check_db() else "ko"
+        }
